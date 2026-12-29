@@ -14,6 +14,9 @@ fn main() -> std::io::Result<()> {
 
         let auth_type = greeting_handler::_handle_greeting(&mut stream).unwrap();
         stream.write_all(&[5u8, auth_type])?;
+        if auth_type == 0xFF{
+            continue;
+        }
         
         let mut address: String = connect::_parse_header(&mut stream)?;
 
