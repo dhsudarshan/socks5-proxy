@@ -1,34 +1,23 @@
-use std::net::{TcpStream, TcpListener};
-use std::error::Error;
+mod greeting_handler;
+mod connect;
+
 use std::io::{Read, Write};
-
-fn handle_greeting(stream: &mut TcpStream) -> Result<u8, &'static str>{
-
-    let mut header = [0u8; 2];
-    stream.read_exact(&mut header);
-    if header[0]!=0x05{
-        Err("Not a SOCKS5 connection")
-    }
-    else{
-        let mut nmethods = header[1];
-        let mut methods = vec![0u8; nmethods as usize];
-        stream.read_exact(&mut methods);
-        if methods.contains(&0x00){
-            Ok(0x00)
-        }
-        else{
-            Ok(0xFF)
-        }
-    }
-}
-
+use std::net::{TcpListener, TcpStream};
 
 fn main() -> std::io::Result<()> {
     let listener = TcpListener::bind("127.0.0.1:1080")?;
+    println!("Successful bind");
+
     for stream in listener.incoming(){
+        println!("Receiving bytes");
         let mut stream = stream?;
-        let authType = handle_greeting(&mut stream).unwrap();
-        stream.write_all(&[5u8, authType])?;
+
+        let auth_type = greeting_handler::_handle_greeting(&mut stream).unwrap();
+        stream.write_all(&[5u8, auth_type])?;
+        
+        let mut address: String = connect::_parse_header(&mut stream)?;
+
+        let mut conn_stream: TcpStream = connect::_parse_connect_request(&mut address, &mut stream)?;
     }
     Ok(())
 }
