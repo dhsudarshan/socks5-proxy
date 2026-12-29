@@ -24,7 +24,7 @@ pub fn _parse_header(stream: &mut TcpStream) -> std::io::Result<String>{
             Ok(ip_str)
         }
         0x03 =>{
-            let mut n_oct = [0u8, 1];
+            let mut n_oct = [0u8; 1];
             stream.read_exact(&mut n_oct)?;
             let mut bytes = vec![0u8; n_oct[0] as usize];
             stream.read_exact(&mut bytes)?;
