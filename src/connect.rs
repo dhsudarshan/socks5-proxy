@@ -5,7 +5,7 @@ use std::net::Ipv6Addr;
 
 
 
-pub fn _parse_header(stream: &mut TcpStream) -> std::io::Result<String>{
+pub fn _parse_header(stream: &mut TcpStream) -> std::io::Result<(u8, String)>{
     let mut header = vec![0u8; 4];
     stream.read_exact(&mut header)?;
 
@@ -21,7 +21,7 @@ pub fn _parse_header(stream: &mut TcpStream) -> std::io::Result<String>{
             let _ipv4: [u8; 4] = ipv4.try_into().expect("failed, why?");
             let ip = Ipv4Addr::from(_ipv4);
             let ip_str: String = ip.to_string();
-            Ok(ip_str)
+            Ok((ATYP, ip_str))
         }
         0x03 =>{
             let mut n_oct = [0u8; 1];
@@ -29,7 +29,7 @@ pub fn _parse_header(stream: &mut TcpStream) -> std::io::Result<String>{
             let mut bytes = vec![0u8; n_oct[0] as usize];
             stream.read_exact(&mut bytes)?;
             let domain = String::from_utf8(bytes).expect("not utf8");
-            Ok(domain)
+            Ok((ATYP, domain))
         }
         0x04 =>{
             let mut ipv6 = vec![0u8; 16];
@@ -37,7 +37,7 @@ pub fn _parse_header(stream: &mut TcpStream) -> std::io::Result<String>{
             let _ipv6: [u8; 16] = ipv6.try_into().expect("failed, why?");
             let ip = Ipv6Addr::from(_ipv6);
             let ip_str = ip.to_string();
-            Ok(ip_str)
+            Ok((ATYP, ip_str))
         }
         _ => Err(std::io::Error::other("invalid address type"))
 
@@ -52,7 +52,11 @@ pub fn _parse_connect_request(address: &mut String,stream: &mut TcpStream) -> st
 
     let port = u16::from_be_bytes(port_buf);
 
-    let outbound = TcpStream::connect((address.as_str(), port))?;
+    let mut outbound = TcpStream::connect((address.as_str(), port))?;
     println!("outbound Successful");
+    let mut randomarray = vec![0u8; 10];
+    outbound.read_exact(&mut randomarray);
+    let wahtever = String::from_utf8(randomarray).expect("not utf8");
+    println!("{wahtever}");
     Ok(outbound)
 }

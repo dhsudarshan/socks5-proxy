@@ -18,9 +18,20 @@ fn main() -> std::io::Result<()> {
             continue;
         }
         
-        let mut address: String = connect::_parse_header(&mut stream)?;
+        let (mut atyp, mut address) = connect::_parse_header(&mut stream)?;
 
         let mut conn_stream: TcpStream = connect::_parse_connect_request(&mut address, &mut stream)?;
+
+        let mut ports = [0u8; 4];
+
+        conn_stream.read_exact(&mut ports);
+
+
+        
+        let reserv: u8 = 0;
+        stream.write_all(&[5u8, 0u8, reserv, atyp])?;
+        stream.write_all(address.as_bytes())?;
+        stream.write_all(&[ports[0], ports[1]])?;
     }
     Ok(())
 }
